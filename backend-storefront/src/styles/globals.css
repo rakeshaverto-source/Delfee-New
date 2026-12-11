@@ -1,0 +1,524 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@layer base {
+  /**
+   * Fluid type base. Every font size in the app is expressed in rem (and
+   * Tailwind's own spacing scale is too), so scaling the root is what makes
+   * typography respond to the viewport instead of being pinned to one size.
+   *
+   * Resolves to ~14px at 360px wide and ~17px from 1440px up, interpolating
+   * in between. The phone end is set well below the 16px default on purpose:
+   * a size that reads as modest on a 1600px canvas eats a third of the line
+   * on a 360px one, so holding type near 16px there makes a page feel shouty.
+   * Stated in rem rather than px so a reader who has raised their browser's
+   * default font size still gets it honoured.
+   */
+  html {
+    font-size: clamp(0.875rem, 0.8125rem + 0.2778vw, 1.0625rem);
+  }
+
+  /* Safety net: nothing may make the page scroll sideways. `clip` (unlike
+     `hidden`) creates no scroll container, so the sticky header keeps working. */
+  body {
+    overflow-x: clip;
+  }
+
+  :root {
+    /* Plum + Gold luxury palette */
+    --color-bg-primary: #faf9f7;
+    --color-bg-secondary: #f4f3f1;
+    --color-bg-card: #ffffff;
+    --color-bg-elevated: #e9e8e6;
+    --color-bg-glass: rgba(250, 249, 247, 0.9);
+
+    /* Deep plum + champagne gold accent */
+    --color-accent: #D4AF37;
+    --color-accent-light: #e9c349;
+    --color-accent-dark: #5D2E46;
+
+    /* Plum brand color */
+    --color-plum: #5D2E46;
+    --color-plum-deep: #431830;
+    --color-plum-light: #d596b3;
+
+    /* Gold */
+    --color-gold: #D4AF37;
+    --color-gold-light: #fed65b;
+
+    /* Lavender */
+    --color-lavender: #E6E2EE;
+    --color-lavender-soft: #f5e1ff;
+
+    /* Silver accent */
+    --color-silver: #8E9196;
+
+    /* Text */
+    --color-text-primary: #1a1c1b;
+    --color-text-secondary: #504348;
+    --color-text-muted: #827378;
+
+    /* Borders */
+    --color-border: #d4c2c8;
+    --color-border-hover: #b8a3aa;
+
+    /* Dark section */
+    --color-dark-bg: #5D2E46;
+    --color-dark-text: #ffd8e7;
+
+    /* Footer */
+    --color-footer-bg: #3D1A2E;
+    --color-footer-bg-deep: #170A12;
+    --color-footer-bg-mid: #2A1220;
+    --color-footer-bg-dark: #1E0D18;
+    --color-gold-dark: #C4A030;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, #faf9f7 0%, #f4f3f1 40%, #e6e2ee 100%);
+    --gradient-accent: linear-gradient(135deg, var(--color-gold) 0%, var(--color-accent-light) 50%, var(--color-gold) 100%);
+    --gradient-card: linear-gradient(145deg, #ffffff 0%, #faf9f7 100%);
+    --gradient-glow: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+    --gradient-footer: linear-gradient(165deg, var(--color-footer-bg) 0%, var(--color-footer-bg-mid) 35%, var(--color-footer-bg-dark) 70%, var(--color-footer-bg-deep) 100%);
+    --gradient-gold-btn: linear-gradient(135deg, var(--color-gold), var(--color-gold-dark));
+  }
+}
+
+@layer utilities {
+  /*
+   * Scrims for text laid over a photo (homepage promo cards).
+   *
+   * These were previously written inline as
+   *   linear-gradient(to top, var(--color-plum-deep)/90%, …)
+   * but the `/90%` alpha shorthand is a Tailwind COLOR-UTILITY feature, not
+   * CSS — inside a raw linear-gradient() the browser rejects the whole
+   * declaration, so no scrim rendered at all and the copy sat directly on the
+   * image. Written out properly here, with an rgba() fallback ahead of the
+   * color-mix() version so the tokens stay the source of truth on browsers
+   * that support it (Chrome 111+, Safari 16.2+, Firefox 113+).
+   *
+   * The gradient stays strong to roughly the vertical midpoint because the
+   * heading — not just the body copy — sits above the card's lower third.
+   */
+  .promo-scrim-plum {
+    background: linear-gradient(
+      to top,
+      rgba(67, 24, 48, 0.92) 0%,
+      rgba(67, 24, 48, 0.72) 38%,
+      rgba(67, 24, 48, 0.28) 68%,
+      rgba(67, 24, 48, 0) 100%
+    );
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-plum-deep) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-plum-deep) 72%, transparent) 38%,
+      color-mix(in srgb, var(--color-plum-deep) 28%, transparent) 68%,
+      transparent 100%
+    );
+  }
+
+  .promo-scrim-gold {
+    background: linear-gradient(
+      to top,
+      rgba(212, 175, 55, 0.94) 0%,
+      rgba(212, 175, 55, 0.78) 38%,
+      rgba(212, 175, 55, 0.3) 68%,
+      rgba(212, 175, 55, 0) 100%
+    );
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-gold) 94%, transparent) 0%,
+      color-mix(in srgb, var(--color-gold) 78%, transparent) 38%,
+      color-mix(in srgb, var(--color-gold) 30%, transparent) 68%,
+      transparent 100%
+    );
+  }
+
+  /*
+   * Shop by Recipient cards. Same class of bug as above, different syntax:
+   * `from-[var(--color-plum-deep)]/80` asks Tailwind to apply an opacity
+   * modifier to an arbitrary CSS variable, but it cannot know the colour's
+   * channels, so it emits nothing — verified by grepping the compiled bundles,
+   * where that stop never appears. Both cards rendered with no scrim, leaving
+   * white text on pale photography.
+   *
+   * These cards are tall (400–480px) and the copy block fills the lower half,
+   * so the ramp reaches further up than the promo cards'.
+   */
+  .gender-scrim-her {
+    background: linear-gradient(
+      to top,
+      rgba(67, 24, 48, 0.9) 0%,
+      rgba(67, 24, 48, 0.66) 42%,
+      rgba(67, 24, 48, 0.24) 72%,
+      rgba(67, 24, 48, 0) 100%
+    );
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-plum-deep) 90%, transparent) 0%,
+      color-mix(in srgb, var(--color-plum-deep) 66%, transparent) 42%,
+      color-mix(in srgb, var(--color-plum-deep) 24%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  .gender-scrim-him {
+    background: linear-gradient(
+      to top,
+      rgba(93, 46, 70, 0.9) 0%,
+      rgba(93, 46, 70, 0.66) 42%,
+      rgba(93, 46, 70, 0.24) 72%,
+      rgba(93, 46, 70, 0) 100%
+    );
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-plum) 90%, transparent) 0%,
+      color-mix(in srgb, var(--color-plum) 66%, transparent) 42%,
+      color-mix(in srgb, var(--color-plum) 24%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  /*
+   * promo-banners tiles.
+   *
+   * Directional, not full-tile: each gradient is anchored to the edge the copy
+   * actually sits against, and fades out well before the far edge so the
+   * photography still reads. A flat wash across the whole tile protects the
+   * text but flattens the product shot, which is the thing being sold.
+   *
+   * Both left tiles centre their copy vertically and align it LEFT, so they get
+   * a left-to-right ramp. The tall right tile aligns its copy to the BOTTOM, so
+   * it gets a bottom-up ramp kept tight to the lower third.
+   */
+  .banner-scrim-left-plum {
+    background: linear-gradient(
+      to right,
+      rgba(93, 46, 70, 0.9) 0%,
+      rgba(93, 46, 70, 0.72) 30%,
+      rgba(93, 46, 70, 0.3) 60%,
+      rgba(93, 46, 70, 0) 88%
+    );
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-plum) 90%, transparent) 0%,
+      color-mix(in srgb, var(--color-plum) 72%, transparent) 30%,
+      color-mix(in srgb, var(--color-plum) 30%, transparent) 60%,
+      transparent 88%
+    );
+  }
+
+  .banner-scrim-left-lavender {
+    background: linear-gradient(
+      to right,
+      rgba(230, 226, 238, 0.96) 0%,
+      rgba(230, 226, 238, 0.82) 32%,
+      rgba(245, 225, 255, 0.36) 62%,
+      rgba(245, 225, 255, 0) 88%
+    );
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-lavender) 96%, transparent) 0%,
+      color-mix(in srgb, var(--color-lavender) 82%, transparent) 32%,
+      color-mix(in srgb, var(--color-lavender-soft) 36%, transparent) 62%,
+      transparent 88%
+    );
+  }
+
+  .banner-scrim-bottom-plum {
+    background: linear-gradient(
+      to top,
+      rgba(67, 24, 48, 0.92) 0%,
+      rgba(67, 24, 48, 0.6) 30%,
+      rgba(67, 24, 48, 0.18) 58%,
+      rgba(67, 24, 48, 0) 80%
+    );
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-plum-deep) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-plum-deep) 60%, transparent) 30%,
+      color-mix(in srgb, var(--color-plum-deep) 18%, transparent) 58%,
+      transparent 80%
+    );
+  }
+
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    border: 1px solid var(--color-border);
+    -webkit-text-fill-color: var(--color-text-primary);
+    -webkit-box-shadow: 0 0 0px 1000px var(--color-bg-card) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: var(--color-bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .glass-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(250, 248, 245, 0.95));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  /* Glow effects */
+  .glow-accent {
+    box-shadow: 0 0 20px rgba(212, 168, 83, 0.1),
+                0 0 40px rgba(212, 168, 83, 0.05);
+  }
+
+  .glow-accent-hover:hover {
+    box-shadow: 0 0 25px rgba(212, 168, 83, 0.2),
+                0 0 50px rgba(212, 168, 83, 0.1);
+  }
+
+  /* Text gradient */
+  .text-gradient-gold {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Animated gradient border */
+  .border-gradient {
+    position: relative;
+  }
+  .border-gradient::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    opacity: 0.3;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-[1680px] w-full mx-auto px-6;
+  }
+
+  .page-container {
+    @apply max-w-[1400px] w-full mx-auto px-6;
+  }
+
+  /**
+   * PDP main image. Square, but bounded by the viewport's HEIGHT rather than
+   * only the column's width: on a short laptop screen a full-width square
+   * pushed the thumbnail rail under the fold, so the other photos were only
+   * findable by scrolling. Limiting the WIDTH (not the height) is what keeps
+   * it square while it shrinks. Mobile is unaffected — the page scrolls there
+   * anyway and a shrunken hero photo would be the worse trade.
+   */
+  .pdp-gallery-main {
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .pdp-gallery-main {
+      /*
+       * 24.5rem ≈ what sits outside the photo: sticky header + breadcrumb
+       * above it, thumbnail rail and its gap below. The 15rem floor stops a
+       * very short window from shrinking the hero photo into a stamp — below
+       * that height the rail costs one small scroll, which is the better
+       * trade. Both in rem so the reserve tracks the fluid type scale.
+       */
+      width: min(100%, max(15rem, calc(100svh - 24.5rem)));
+    }
+  }
+
+  .contrast-btn {
+    @apply px-6 py-3 rounded-full transition-all duration-300 ease-out font-medium tracking-wide;
+    background: var(--gradient-accent);
+    color: #ffffff;
+  }
+  .contrast-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(212, 168, 83, 0.3);
+  }
+
+  .text-xsmall-regular {
+    @apply text-[0.625rem] leading-4 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-xs leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-xs leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-sm leading-6 font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-sm leading-6 font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-2xl leading-[2.25rem] font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-2xl leading-[2.25rem] font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[1.875rem] leading-[3rem] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[1.875rem] leading-[3rem] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[2rem] leading-[2.75rem] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[2rem] leading-[2.75rem] font-semibold;
+  }
+}
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes scroll-hint {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(8px); opacity: 1; }
+}
+
+@keyframes gradient-rotate {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes scroll {
+  to { transform: translateX(calc(-50% - 12px)); }
+}
+
+.animate-scroll {
+  animation: scroll var(--animation-duration, 40s) linear infinite var(--animation-direction, forwards);
+}
+
+@keyframes card-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Decorative backdrop animations (legal pages, footer) ── */
+@keyframes deco-drift {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33%      { transform: translate(16px, -22px) rotate(5deg); }
+  66%      { transform: translate(-12px, 14px) rotate(-4deg); }
+}
+
+@keyframes deco-drift-alt {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50%      { transform: translate(-22px, -18px) rotate(-7deg); }
+}
+
+@keyframes deco-glow {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  50%      { transform: translate(28px, -24px) scale(1.15); opacity: 0.9; }
+}
+
+@keyframes deco-twinkle {
+  0%, 100% { opacity: 0.08; transform: scale(0.8) rotate(0deg); }
+  50%      { opacity: 0.3; transform: scale(1.2) rotate(20deg); }
+}
+
+@keyframes caption-fade {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.legal-enter {
+  animation: fade-in-up 0.7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deco-anim,
+  .legal-enter {
+    animation: none !important;
+  }
+}

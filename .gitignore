@@ -1,0 +1,54 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Env files (root level)
+.env
+.env.local
+
+# Editor
+.vscode
+.idea
+
+# Logs
+*.log
+
+# Claude Code
+.agents/
+.config/
+skills-lock.json
+
+# Design reference HTML (not part of the app)
+html/
+
+# Internal docs (not part of the app)
+docs/
+
+# SQL migration / seed scripts — run manually against Supabase, not app code
+*.sql
+
+/Products
+backend/material-backup.json
+
+# Local database dumps (contain customer data)
+db-backup/
+
+# Static hosting snapshot (backend-storefront/scripts/static-snapshot.mjs)
+/static-site/
+backend-storefront/.next-static/
+
+# Local-only: dependencies at the repo root, Claude Code settings, env backups
+/node_modules/
+/.claude/
+.env.bak*
+**/.env.bak*
+
+# One-off DB scripts with hard-coded credentials. Never commit these.
+backend/check-admin.js
+backend/check-ful.js
+backend/check-fulfillment.js
+backend/check-order2.js
+backend/get-otp.js
+backend/link-payments.js
+backend/sync-to-uct.js
+backend/test-dbs.js
